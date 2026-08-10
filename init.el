@@ -377,28 +377,7 @@ Focus change event is debounced so we don't gc on focus."
 (put 'scroll-left      'disabled nil)
 (put 'narrow-to-page   'disabled nil)
 (put 'narrow-to-region 'disabled nil)
-
-(global-set-key (kbd "C-d")           'backward-delete-char)
-(global-set-key (kbd "<M-backspace>") 'backward-kill-word)
-(global-set-key (kbd "<C-backspace>") 'backward-kill-word)
-(global-set-key (kbd "M-DEL")         'kill-word)
-(global-set-key (kbd "<M-delete>")    'kill-word)
-(global-set-key (kbd "M-SPC")         'cycle-spacing)
-(global-set-key (kbd "M-u")           'upcase-dwim)
-(global-set-key (kbd "M-l")           'downcase-dwim)
-(global-set-key (kbd "M-c")           'capitalize-dwim)
-(matt-define-key "b b"                'bury-buffer)
-(matt-define-key "r a"                'align-regexp)
-(matt-define-key "s r"                'replace-string)
-(matt-define-key "s l"                'sort-lines)
-(matt-define-key "w b"                'balance-windows)
-(matt-define-key "w l"                'toggle-truncate-lines)              ;; mnemonic "wrap lines"
-(matt-define-key "w w"                'toggle-word-wrap)
-(matt-define-key "w v"                'display-fill-column-indicator-mode) ;; mnemonic "wrap view"
-(matt-define-key "w f"                'auto-fill-mode)                     ;; mnemonic "wrap fill"
-(matt-define-key "w c"                'set-fill-column)                    ;; mnemonic "wrap column"
-(matt-define-key "w m"                'matt-wrap-mode)
-(matt-define-key "l n"                'display-line-numbers-mode)
+(put 'list-timers      'disabled nil)
 
 (defvar matt-sound-command
   (cond ((executable-find "ffplay") (list "ffplay" "-nodisp" "-autoexit"))
@@ -1947,6 +1926,29 @@ e.g. 2020012016131337, 2020-01-20_16-13-13, 1621854380123 or 1621854380."
   (interactive)
   (insert (matt-random-name)))
 (matt-define-key "i n" 'matt-insert-random-name)
+
+(global-set-key (kbd "C-d")           'backward-delete-char)
+(global-set-key (kbd "<M-backspace>") 'backward-kill-word)
+(global-set-key (kbd "<C-backspace>") 'backward-kill-word)
+(global-set-key (kbd "M-DEL")         'kill-word)
+(global-set-key (kbd "<M-delete>")    'kill-word)
+(global-set-key (kbd "M-SPC")         'matt-dwim-spacing)
+(global-set-key (kbd "M-u")           'upcase-dwim)
+(global-set-key (kbd "M-l")           'downcase-dwim)
+(global-set-key (kbd "M-c")           'capitalize-dwim)
+(matt-define-key "b b"                'bury-buffer)
+(matt-define-key "r a"                'align-regexp)
+(matt-define-key "s r"                'replace-string)
+(matt-define-key "s l"                'sort-lines)
+(matt-define-key "w b"                'balance-windows)
+(matt-define-key "w t"                'window-layout-transpose)
+(matt-define-key "w s"                'window-swap-states)
+(matt-define-key "w w"                'visual-line-mode)
+(matt-define-key "w v"                'display-fill-column-indicator-mode) ;; mnemonic "wrap view"
+(matt-define-key "w f"                'auto-fill-mode)                     ;; mnemonic "wrap fill"
+(matt-define-key "w c"                'set-fill-column)                    ;; mnemonic "wrap column"
+(matt-define-key "w m"                'matt-wrap-mode)
+(matt-define-key "l n"                'display-line-numbers-mode)
 
 (cond
  ((daemonp) (add-hook 'after-make-frame-functions
