@@ -368,6 +368,9 @@ Focus change event is debounced so we don't gc on focus."
 (setq auto-save-file-name-transforms
       `((".*" ,temporary-file-directory t)))
 
+;; double check iconification is intended - often accidental C-z
+(advice-add 'iconify-frame :before-while (lambda (&rest _) (yes-or-no-p "Minimize, are you sure?")))
+
 ;; enable stuff
 (put 'upcase-region    'disabled nil)
 (put 'downcase-region  'disabled nil)
