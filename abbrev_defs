@@ -7,13 +7,14 @@
 
 (define-abbrev-table 'emacs-lisp-mode-abbrev-table
   '(
+    ("pb" ";;; package --- Summary -*- lexical-binding: t; -*-\n\n;;; Commentary:\n\n;;; Code:\n\n(provide 'package)\n\n;;; package.el ends here" nil :count 0)
     ("td" ";; TODO:" nil :count 0)
    ))
 
 (define-abbrev-table 'org-mode-abbrev-table
   '(
     ("dt" "** [0/3] Deploy\n   - [ ] QA\n   - [ ] Staging\n   - [ ] Prod" nil :count 0)
-    ("sb" "#+BEGIN_SRC\n\n\n#+END_SRC")
+    ("sb" "#+BEGIN_SRC\n\n\n#+END_SRC" nil :count 0)
    ))
 
 (define-abbrev-table 'sql-mode-abbrev-table
