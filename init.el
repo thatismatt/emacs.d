@@ -272,8 +272,8 @@ Focus change event is debounced so we don't gc on focus."
 
 (defun matt-find-files (filenames)
   "Useful as eshell alias, FILENAMES can be multiple args or globs."
-  (mapc 'find-file
-        (if (consp (car filenames)) (car filenames) filenames)))
+  (dolist (filename (if (consp (car filenames)) (car filenames) filenames))
+    (find-file filename)))
 
 (defvar matt-mode-line-format-default)
 
