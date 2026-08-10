@@ -1501,23 +1501,14 @@ New window's buffer is selected according to `matt-mru-buffer'."
 (global-set-key (kbd "S-<right>") 'matt-other-window-or-split)
 (global-set-key (kbd "S-<left>") 'matt-delete-other-windows-or-split)
 
-(defun matt-swap-windows ()
-  "Swap the buffers in `selected-window' and `next-window'."
-  (interactive)
-  (let* ((this (selected-window))
-         (other (next-window))
-         (this-buffer (window-buffer this))
-         (other-buffer (window-buffer other)))
-    (set-window-buffer other this-buffer)
-    (set-window-buffer this other-buffer)))
-(matt-define-key "w s" 'matt-swap-windows)
-
+;; TODO: migrate all the window stuff to window.el & window-x.el, which have most of this functionality built in - see `window-prefix-map'
 (defvar matt-window-delta 4)
 
 (defun matt-window-adjust ()
   "Interactively adjust window size."
   (interactive)
   (let ((map (make-sparse-keymap)))
+    ;; TODO: use ijkl
     (define-key map "-" (lambda () (interactive)
                           (shrink-window matt-window-delta (not (window--resizable-p nil (- matt-window-delta))))))
     (define-key map "=" (lambda () (interactive)
@@ -1531,7 +1522,8 @@ New window's buffer is selected according to `matt-mru-buffer'."
     (define-key map "]" (lambda () (interactive)
                           (enlarge-window matt-window-delta 'horizontal)))
     (define-key map "o" 'other-window)
-    (define-key map "s" 'matt-swap-windows)
+    (define-key map "s" 'window-swap-states)
+    (define-key map "t" 'window-layout-transpose)
     (define-key map "b" 'balance-windows)
     (define-key map "0" 'delete-window)
     (define-key map "1" 'delete-other-windows)
