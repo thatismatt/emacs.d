@@ -1441,6 +1441,24 @@ With prefix ARG also kill all unmodified file buffers."
               ("m l" . mortimer-view-log)
               ("m k" . mortimer-clear-log)))
 
+(defvar matt-journal-file "~/Documents/journal.org")
+(defvar matt-log-file "~/Documents/log.org")
+(defvar matt-journal+log-group "journal+log")
+
+(use-package hot-buffers
+  :config
+  (hot-buffers-save matt-journal+log-group (list matt-journal-file matt-log-file))
+  (defun matt-journal+log ()
+    (interactive)
+    (if (equal matt-journal+log-group (hot-buffers--active-name))
+        (hot-buffers-back)
+      (hot-buffers-activate matt-journal+log-group)))
+  :bind
+  (:map matt-keymap
+        ("M-m" . matt-journal+log))
+  :bind-keymap
+  ("M-m j" . hot-buffers-keymap))
+
 (defun matt-font-lock-comment-annotations ()
   "Highlight well known comment annotations."
   (font-lock-add-keywords
@@ -1599,56 +1617,6 @@ e.g. '11:00 or \"10:30\"."
 (defmacro matt-time-eval (form)
   "Evalute FORM using time maths."
   `(matt-time-numeric-to-symbol ,(matt-time-prepare form)))
-
-(defvar matt-journal-file "~/Documents/journal.org")
-
-(defun matt-journal ()
-  "Open my journal."
-  (interactive)
-  (find-file matt-journal-file))
-
-(defvar matt-log-file "~/Documents/log.org")
-
-(defun matt-log ()
-  "Open my log."
-  (interactive)
-  (find-file matt-log-file))
-
-(defun matt-journal+log-window-configuration-p ()
-  "Return t if my journal & log are open."
-  (and (< 1 (length (window-list)))
-       (or (equal (expand-file-name matt-log-file)
-                  (buffer-file-name))
-           (equal (expand-file-name matt-journal-file)
-                  (buffer-file-name)))))
-
-(defvar matt-journal+log-window-configuration-stash nil)
-
-(defun matt-journal+log ()
-  "Open my journal & log."
-  (interactive)
-  (setq matt-journal+log-window-configuration-stash (current-window-configuration))
-  (delete-other-windows)
-  (matt-log)
-  (split-window nil nil t)
-  (matt-journal))
-
-(defun matt-journal+log-back ()
-  "Close my journal & log."
-  (interactive)
-  (when matt-journal+log-window-configuration-stash
-    (set-window-configuration matt-journal+log-window-configuration-stash)
-    ;; ensure the journal and log don't just "reappear" on next matt-mru-buffer call
-    (bury-buffer (find-file-noselect matt-journal-file))
-    (bury-buffer (find-file-noselect matt-log-file))))
-
-(defun matt-journal+log-toggle ()
-  "Open/close my journal & log."
-  (interactive)
-  (if (matt-journal+log-window-configuration-p)
-      (matt-journal+log-back)
-    (matt-journal+log)))
-(matt-define-key "M-m" 'matt-journal+log-toggle)
 
 (defun matt-runs ()
   "Open the file used to track my running."
