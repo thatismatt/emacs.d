@@ -861,7 +861,8 @@ With prefix ARG also kill all unmodified file buffers."
   (setq rainbow-html-colors nil)
   (setq rainbow-x-colors nil)
   :hook (emacs-lisp-mode
-         css-mode))
+         css-mode
+         web-mode))
 
 (use-package grep
   :config
