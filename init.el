@@ -825,6 +825,10 @@ With prefix ARG also kill all unmodified file buffers."
 
 (use-package consult
   :ensure t
+  :config
+  (defun matt-consult-ripgrep-work ()
+    (interactive)
+    (consult--grep "Ripgrep" #'consult--ripgrep-make-builder "~/work/" nil))
   :bind (("M-y" . consult-yank-pop)
          ("C-x b" . consult-buffer)
          ("C-x f" . consult-recent-file)
