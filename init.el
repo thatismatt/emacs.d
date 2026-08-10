@@ -481,6 +481,13 @@ Focus change event is debounced so we don't gc on focus."
         (replace-match " "))))
   (deactivate-mark))
 
+(defun matt-dwim-spacing (&optional begin end)
+  "If the region (between BEGIN and END) is active behave as `matt-collapse-whitespace' otherwise do `cycle-spacing'."
+  (interactive "r")
+  (if (use-region-p)
+      (matt-collapse-whitespace begin end) ;; TODO: create a cycling version to parallel cycle-spacing
+    (cycle-spacing)))
+
 (use-package dabbrev
   :config
   ;; remove suggestions in hidden buffers
