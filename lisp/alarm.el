@@ -3,6 +3,9 @@
 ;;; Commentary:
 ;; Use Emacs as an alarm.
 
+;;; TODO:
+;; - use cl-defstruct for the alarm "object"
+
 ;;; Code:
 
 (eval-when-compile (require 'cl-lib))
@@ -123,10 +126,10 @@ Each function is passed the MESSAGE and TIME as arguments."
 (defun alarm-next ()
   "Display the name and time until the next alarm."
   (interactive)
-  (let ((untriggered (seq-remove #'alarm-triggered alarm-alist)))
-    (if (eq untriggered '()) (message "No alarms set.")
-      (let ((a (car (seq-sort-by #'alarm-seconds-till #'< untriggered))))
-        (message "Next alarm: %s in %s" (cadr a) (alarm-format-seconds (alarm-seconds-till a)))))))
+  (if-let* ((untriggered (seq-remove #'alarm-triggered alarm-alist))
+            (a (car (seq-sort-by #'alarm-seconds-till #'< untriggered))))
+      (message "Next alarm: %s in %s" (cadr a) (alarm-format-seconds (alarm-seconds-till a)))
+    (message "No alarms set.")))
 
 (defun alarm-time-suggestions ()
   "Return a list of suggested times for an alarm."
