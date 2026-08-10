@@ -17,7 +17,7 @@
 ;; ;; turn off - remove the advice
 ;; (buffer-naming-unload)
 
-;;; Todo:
+;;; TODO:
 ;; Handle files from jars
 ;;  - e.g. `buffer-file-name' = /home/matt/.m2/repository/listora/again/1.0.0/again-1.0.0.jar:again/core.clj
 
@@ -78,7 +78,8 @@
     (buffer-naming-rename-buffer buffer (buffer-file-name buffer))))
 
 (defun buffer-naming-create-file-buffer-advice (cfb-fun filename &rest args)
-  "Advice for `create-file-buffer' that updates a file's buffer name."
+  "Advice for `create-file-buffer' that updates a file's buffer name.
+Args: CFB-FUN original function, FILENAME of buffer to be renamed, extra ARGS."
   (buffer-naming-rename-buffer (apply cfb-fun filename args) filename))
 
 ;;;###autoload
