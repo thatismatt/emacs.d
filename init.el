@@ -1148,6 +1148,7 @@ With prefix ARG also kill all unmodified file buffers."
   :defer t
   :config
   (setq clojure-toplevel-inside-comment-form t)
+  (setq clojure-docstring-fill-column nil) ;; fallback to fill-column
   (put-clojure-indent 'do-at 1)
   (put-clojure-indent 'do-at* 1)
   (put-clojure-indent 'fact 1)
