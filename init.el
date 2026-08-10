@@ -1414,6 +1414,9 @@ With prefix ARG also kill all unmodified file buffers."
          (:map lisp-interaction-mode-map
                ("C-c M-i" . matt-inspector-dwim))))
 
+(use-package agent-shell
+  :ensure t)
+
 (use-package alarm
   :config
   (defun matt-on-alarm (message time)
