@@ -466,8 +466,9 @@ Focus change event is debounced so we don't gc on focus."
          (message "No notification system setup"))))
 
 (defun matt-collapse-whitespace (begin end)
-  "Replace all whitespace between BEGIN and END with a single spaces."
+  "Replace all whitespace between BEGIN and END with single spaces."
   (interactive "r")
+  (deactivate-mark)
   (save-excursion
     (save-restriction
       (narrow-to-region begin end)
@@ -478,8 +479,7 @@ Focus change event is debounced so we don't gc on focus."
                                     ;; for clojure treat leading commas as whitespace - e.g. in maps {:k :v, :l :w}
                                     (rx (seq (? ",") (+ (or (syntax -) "\n"))))
                                   (rx (+ (or (syntax -) "\n")))))
-        (replace-match " "))))
-  (deactivate-mark))
+        (replace-match " ")))))
 
 (defun matt-dwim-spacing (&optional begin end)
   "If the region (between BEGIN and END) is active behave as `matt-collapse-whitespace' otherwise do `cycle-spacing'."
