@@ -139,7 +139,7 @@ Focus change event is debounced so we don't gc on focus."
 ;; keys
 (defvar matt-keymap (make-sparse-keymap))
 (global-set-key (kbd "M-m") matt-keymap)
-(defun matt-define-key (key def)
+(defun matt-define-key (key def) ;; TODO: consider using transient-define-prefix (example usage cider-eval-menu)
   "Define key sequence KEY as DEF in personal keymap."
   (define-key matt-keymap (kbd key) def))
 
@@ -1247,6 +1247,7 @@ With prefix ARG also kill all unmodified file buffers."
     ;; TODO: allow selection from (matt.capture/captured-ids)
     (xref--push-markers (current-buffer) (point) (selected-window)) ;; HACK: integrate with xref (so M-, works) - do this properly via an xref backend
     (cider-interactive-eval (concat "(matt.capture/captured-meta " capture-id ")")
+                            ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
                             (nrepl-make-response-handler (current-buffer)
                                                          (lambda (_buffer value)
                                                            (let ((result (parseedn-read-str value '((namespace . identity)))))
@@ -1273,6 +1274,7 @@ With prefix ARG also kill all unmodified file buffers."
   "Save the qualified name of the function at point to the kill ring."
   (interactive)
   (cider-interactive-eval (concat "`" (matt-get-defun-name-at-point))
+                          ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
                           (nrepl-make-response-handler (current-buffer)
                                                        (lambda (_buffer value)
                                                          (message "Saved: %s" value)
@@ -1286,6 +1288,7 @@ With prefix ARG also kill all unmodified file buffers."
   (interactive)
   (when-let* ((s (thing-at-point 'symbol)))
     (cider-interactive-eval (concat "`" s)
+                            ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
                             (nrepl-make-response-handler (current-buffer)
                                                          (lambda (_buffer value)
                                                            (message "Saved: %s" value)
@@ -1308,6 +1311,7 @@ With prefix ARG also kill all unmodified file buffers."
                                     "  (println \"" marker "\")"
                                     "  (matt.pp/print-table result))")
                             (let ((res ""))
+                              ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
                               (nrepl-make-response-handler
                                (current-buffer)
                                nil                     ;; value-handler
