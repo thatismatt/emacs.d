@@ -1314,6 +1314,7 @@ With prefix ARG also kill all unmodified file buffers."
                                                          nil
                                                          nil
                                                          nil))))
+(matt-define-key "c w" 'matt-cider-kill-ring-save-qualified-symbol-name)
 
 (defun matt-cider-eval-as-table-to-comment ()
   "Evaluate FORM and insert result as a table in a comment at INSERTION-POINT."
@@ -1349,6 +1350,7 @@ With prefix ARG also kill all unmodified file buffers."
                                                                              cider-comment-prefix
                                                                              cider-comment-continued-prefix
                                                                              "\n"))))))))))
+(matt-define-key "c t" 'matt-cider-eval-as-table-to-comment)
 
 (defun matt-cider-clean-ns ()
   "Unmap all of the current namespace's interned vars and ns aliases."
