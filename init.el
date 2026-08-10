@@ -1740,7 +1740,14 @@ e.g. 2020012016131337, 2020-01-20_16-13-13, 1621854380123 or 1621854380."
   (let* ((timestamp (format-time-string "%Y-%m-%d_%H-%M-%S" (current-time)))
          (buffer    (format "*temp-%s*" timestamp)))
     (switch-to-buffer buffer)))
-(matt-define-key "o p" 'matt-open-temp-buffer)
+
+(defun matt-open-temp (&optional buffer-only)
+  "Open a temporary buffer with backing file, unless BUFFER-ONLY."
+  (interactive "P")
+  (if buffer-only
+      (matt-open-temp-buffer)
+    (matt-open-temp-file)))
+(matt-define-key "o p" 'matt-open-temp)
 
 (defun matt-org-title ()
   "Insert an org formatted title, based on the filename."
