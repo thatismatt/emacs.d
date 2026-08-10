@@ -617,11 +617,10 @@ Focus change event is debounced so we don't gc on focus."
             ((eq 1 (length no-ext-files))  (car no-ext-files)))))
   (defun matt-toggle-related-file ()
     (interactive)
-    (let* ((file-name (buffer-file-name))
-           (related-file (matt-guess-related-file file-name)))
-      (if related-file
-          (find-file related-file)
-        (message "No related file found"))))
+    (if-let* ((file-name (buffer-file-name))
+              (related-file (matt-guess-related-file file-name)))
+        (find-file related-file)
+      (message "No related file found")))
   :bind (:map matt-keymap
               ("M-p" . project-switch-project)
               ("p b" . project-switch-to-buffer)
