@@ -1,3 +1,11 @@
 #+TITLE: Matt's Emacs
 
 This is Matt Lee's Emacs config.
+
+* Organisation & Naming
+  - init.el           : general emacs config (e.g. GC, package, load-path)
+  - init-ui.el        : anything ui related (e.g. frame, cursor, mouse, toolbar, mode-line, themes, fonts)
+  - init-edit.el      : editing related features (e.g. indent, fill-column, backups, auto complete, editing commands)
+  - init-workbench.el : organisation (e.g. file/buffer/window/project management)
+  - init-toolbox.el   : productivity tooling (e.g. org, alarm, mortimer, notifications, shell, search)
+  - init-code.el      : code development (e.g. vc, diff, language modes)
