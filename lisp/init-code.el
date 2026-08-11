@@ -76,6 +76,10 @@
   :ensure t
   :hook (emacs-lisp-mode . elisp-slime-nav-mode))
 
+(use-package eldoc
+  :config
+  (setq eldoc-display-functions '(eldoc-display-in-echo-area)))
+
 (use-package markdown-mode
   :ensure t
   :defer t
