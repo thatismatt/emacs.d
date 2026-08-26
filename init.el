@@ -7,6 +7,7 @@
 ;;; Code:
 
 (defvar matt-init-start-time (current-time))
+
 (defvar matt-init-stop-time)
 
 (when (getenv "emacs_perf")
@@ -73,6 +74,7 @@ Focus change event is debounced so we don't gc on focus."
   (require 'use-package))
 
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+
 (add-to-list 'load-path (expand-file-name "themes" user-emacs-directory)) ;; HACK: ensure matt-make-theme is on the load-path
 
 (defun matt-recompile-packages ()
@@ -85,9 +87,10 @@ Focus change event is debounced so we don't gc on focus."
   :config
   (exec-path-from-shell-initialize))
 
-;; keys
 (defvar matt-keymap (make-sparse-keymap))
+
 (global-set-key (kbd "M-m") matt-keymap)
+
 (defun matt-define-key (key def) ;; TODO: consider using transient-define-prefix (example usage cider-eval-menu)
   "Define key sequence KEY as DEF in personal keymap."
   (define-key matt-keymap (kbd key) def))
@@ -97,9 +100,13 @@ Focus change event is debounced so we don't gc on focus."
   (define-key matt-keymap (kbd key) nil))
 
 (require 'init-ui)
+
 (require 'init-edit)
+
 (require 'init-workbench)
+
 (require 'init-toolbox)
+
 (require 'init-code)
 
 (defun matt-kill-emacs ()
@@ -107,6 +114,7 @@ Focus change event is debounced so we don't gc on focus."
   (interactive)
   (when (yes-or-no-p "Kill Emacs?")
     (save-buffers-kill-emacs)))
+
 (matt-define-key "q" 'matt-kill-emacs)
 
 (cond
