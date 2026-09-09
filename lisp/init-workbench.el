@@ -42,6 +42,12 @@
   (list "dev/scratch*" "dev/*/scratch*" "dev/*/*/scratch*"
         "src/scratch*" "src/*/scratch*" "src/*/*/scratch*"))
 
+(defvar matt-src-test-dir-pairs
+    '(("/src/"      . "/test/")
+      ("/src-clj/"  . "/test-clj/")
+      ("/src-cljs/" . "/test-cljs/"))
+    "Alist of (SRC-DIR-SEGMENT . TEST-DIR-SEGMENT) pairs used translate between source and test dirs.")
+
 (use-package project
   :config
   (defun matt-project-find-scratch ()
@@ -69,18 +75,25 @@
         (message "No scratch file found")))))
   (defun matt-test-file-p (file)
     ;; (rx bol (* any) "/test/" (* any) "_test.clj" (optional (any "sc")) eol)
-    (string-match-p "^.*/test/.*_test\\.clj[sc]?$" file))
+    (and file
+         (string-match-p "_test\\.clj[sc]?$" file)
+         (seq-some (lambda (pair) (string-match-p (regexp-quote (cdr pair)) file))
+                   matt-src-test-dir-pairs)))
   (defun matt-guess-test-file (src-file)
-    (thread-last src-file
-                 (replace-regexp-in-string "/src/" "/test/")
-                 (replace-regexp-in-string "\\(\\.clj[sc]?\\)" "_test\\1")))
+    (when-let* ((pair (seq-find (lambda (p) (string-match-p (regexp-quote (car p)) src-file))
+                                matt-src-test-dir-pairs)))
+      (thread-last src-file
+                   (replace-regexp-in-string (regexp-quote (car pair)) (cdr pair))
+                   (replace-regexp-in-string "\\(\\.clj[sc]?\\)$" "_test\\1"))))
   (defun matt-try-guess-test-file (file-name)
     (when (and file-name (not (matt-test-file-p file-name)))
       (matt-guess-test-file file-name)))
   (defun matt-guess-src-file (test-file)
-    (thread-last test-file
-                 (replace-regexp-in-string "/test/" "/src/")
-                 (replace-regexp-in-string "_test\\(\\.clj[sc]?\\)" "\\1")))
+    (when-let* ((pair (seq-find (lambda (p) (string-match-p (regexp-quote (cdr p)) test-file))
+                                matt-src-test-dir-pairs)))
+      (thread-last test-file
+                   (replace-regexp-in-string (regexp-quote (cdr pair)) (car pair))
+                   (replace-regexp-in-string "_test\\(\\.clj[sc]?\\)$" "\\1"))))
   (defun matt-guess-other-file (file)
     (when file
       (let ((other-file (if (matt-test-file-p file)
