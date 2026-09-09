@@ -77,11 +77,11 @@
                                   (rx (+ (or (syntax -) "\n")))))
         (replace-match " ")))))
 
-(defun matt-dwim-spacing (&optional begin end)
+(defun matt-dwim-spacing ()
   "If the region (between BEGIN and END) is active behave as `matt-collapse-whitespace' otherwise do `cycle-spacing'."
-  (interactive "r")
+  (interactive)
   (if (use-region-p)
-      (matt-collapse-whitespace begin end) ;; TODO: create a cycling version to parallel cycle-spacing
+      (matt-collapse-whitespace (region-beginning) (region-end)) ;; TODO: create a cycling version to parallel cycle-spacing
     (cycle-spacing)))
 
 (use-package dabbrev
