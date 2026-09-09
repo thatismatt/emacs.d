@@ -181,25 +181,18 @@ With prefix ARG also kill all unmodified file buffers."
                 " " (size 9 -1 :right)
                 " " (mode 16 16 :left :elide)
                 " " filename-and-process)))
-  ;; (use-package ibuffer-vc
-  ;;   :ensure t
-  ;;   :config
-  ;;   (defun matt-ibuffer-vc-ignore-some-buffers (f buf)
-  ;;     (when (or (buffer-file-name buf)
-  ;;               (eq 'cider-repl-mode (with-current-buffer buf major-mode))
-  ;;               (and (get-buffer-process buf)
-  ;;                    (string-match-p "^nrepl" (process-name (get-buffer-process buf)))))
-  ;;       (funcall f buf)))
-  ;;   (advice-add 'ibuffer-vc-root :around 'matt-ibuffer-vc-ignore-some-buffers)
-  ;;   :hook (ibuffer . ibuffer-vc-set-filter-groups-by-vc-root))
-  (use-package ibuffer-project
-    :ensure t
-    :config (defun matt-ibuffer-project-hook ()
-              (message "hi")
-              (setq ibuffer-filter-groups (ibuffer-project-generate-filter-groups))
-              (ibuffer-update nil t)) ;; force filtering to occur
-    :hook (ibuffer . matt-ibuffer-project-hook))
   :bind ("C-x C-b" . 'ibuffer))
+
+(use-package ibuffer-project
+  :ensure t
+  :after ibuffer
+  :config (defun matt-ibuffer-project-hook ()
+            (setq ibuffer-filter-groups
+                  (cons '("Special" (and (name . "^\\*")
+                                         (not (mode . cider-repl-mode))))
+                        (ibuffer-project-generate-filter-groups)))
+            (ibuffer-update nil t)) ;; force filtering to occur
+  :hook (ibuffer . matt-ibuffer-project-hook))
 
 (use-package bookmark
   :bind (:map matt-keymap
