@@ -146,7 +146,7 @@ e.g. \"11:30am\", \"5 mins\", \"1h\"."
    (list
     ;; TODO: use a more complete invocation of completing-read - in particular for history
     ;;   - (completing-read PROMPT COLLECTION &optional PREDICATE REQUIRE-MATCH INITIAL-INPUT HIST DEF INHERIT-INPUT-METHOD)
-    (completing-read "Time: " (alarm-time-suggestions) )
+    (completing-read "Time: " (alarm-time-suggestions))
     (completing-read "Message: " '("Meeting" "Coffee"))))
   (let* ((time (replace-regexp-in-string "\\([0-9]\\)\\([hms]\\)$"
                                          (lambda (_)
