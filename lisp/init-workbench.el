@@ -225,52 +225,6 @@ With prefix ARG also kill all unmodified file buffers."
   :bind-keymap
   ("M-m j" . hot-buffers-keymap))
 
-;; (defun matt-journal ()
-;;   "Open my journal."
-;;   (interactive)
-;;   (find-file matt-journal-file))
-
-;; (defun matt-log ()
-;;   "Open my log."
-;;   (interactive)
-;;   (find-file matt-log-file))
-
-;; (defun matt-journal+log-window-configuration-p ()
-;;   "Return t if my journal & log are open."
-;;   (and (< 1 (length (window-list)))
-;;        (or (equal (expand-file-name matt-log-file)
-;;                   (buffer-file-name))
-;;            (equal (expand-file-name matt-journal-file)
-;;                   (buffer-file-name)))))
-
-;; (defvar matt-journal+log-window-configuration-stash nil)
-
-;; (defun matt-journal+log ()
-;;   "Open my journal & log."
-;;   (interactive)
-;;   (setq matt-journal+log-window-configuration-stash (current-window-configuration))
-;;   (delete-other-windows)
-;;   (matt-log)
-;;   (split-window nil nil t)
-;;   (matt-journal))
-
-;; (defun matt-journal+log-back ()
-;;   "Close my journal & log."
-;;   (interactive)
-;;   (when matt-journal+log-window-configuration-stash
-;;     (set-window-configuration matt-journal+log-window-configuration-stash)
-;;     ;; ensure the journal and log don't just "reappear" on next matt-mru-buffer call
-;;     (bury-buffer (find-file-noselect matt-journal-file))
-;;     (bury-buffer (find-file-noselect matt-log-file))))
-
-;; (defun matt-journal+log-toggle ()
-;;   "Open/close my journal & log."
-;;   (interactive)
-;;   (if (matt-journal+log-window-configuration-p)
-;;       (matt-journal+log-back)
-;;     (matt-journal+log)))
-;; (matt-define-key "M-m" 'matt-journal+log-toggle)
-
 (defun matt-kill-this-buffer ()
   "Kill buffer without confirmation."
   (interactive)
