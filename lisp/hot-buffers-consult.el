@@ -51,13 +51,7 @@ Updated by `hot-buffers-consult--touch', which is advised onto
 (advice-add 'hot-buffers-delete :after #'hot-buffers-consult--forget)
 
 (defun hot-buffers-consult--ordered-names ()
-  "Return hot buffer group names in MRU order, active group (if any) last.
-Activated groups come first, most to least recently activated, followed
-by groups never activated, in `hot-buffers-groups' order.  Whichever group
-is currently active is then forced to the very end, even if some other
-group was activated more recently (e.g. its buffers were visited directly
-rather than through `hot-buffers-activate'), since there's no point
-offering to jump to the group you're already in."
+  "Return hot buffer group names in MRU order, active group (if any) last."
   (let* ((names (mapcar #'car hot-buffers-groups))
          (touched (seq-filter (lambda (n) (member n names)) hot-buffers-consult--mru))
          (ordered (append touched (seq-difference names touched)))
@@ -69,15 +63,9 @@ offering to jump to the group you're already in."
 (defvar hot-buffers-consult-source nil
   "Hot buffer group source for `consult-buffer'.
 Selecting a candidate activates that group via `hot-buffers-activate'.
-Candidates are MRU ordered (see `hot-buffers-consult--ordered-names'), so
-the currently active group, if any, is always last.")
+Candidates are ordered by `hot-buffers-consult--ordered-names'.")
 
-;; Plain `setq' rather than folding this plist into the `defvar' above, so
-;; that reloading this file (e.g. via `eval-buffer') always picks up changes
-;; to the plist -- a `defvar' is a no-op once the variable is already bound,
-;; which would otherwise leave a stale plist (e.g. an old :items function)
-;; in place until Emacs is restarted.
-(setq hot-buffers-consult-source
+(setq hot-buffers-consult-source ;; setq for reload friendliness
       `( :name     "Hot Buffer Group"
          :narrow   ?h
          :category hot-buffers-group
@@ -89,16 +77,15 @@ the currently active group, if any, is always last.")
          ;; recover killed buffers, which is not something to trigger just
          ;; by moving point
          :action   ,#'hot-buffers-activate
-         :enabled  ,(lambda () (and hot-buffers-groups t))
+         :enabled  ,(lambda () (when hot-buffers-groups t))
          :items    ,#'hot-buffers-consult--ordered-names))
 
 ;;;###autoload
 (defun hot-buffers-consult-buffer ()
-  "Variant of `consult-buffer' listing hot buffer groups first.
-Groups come from `hot-buffers-consult-source'; everything below them is
-whatever `consult-buffer-sources' normally provides."
+  "Enhanced `consult-buffer' listing hot buffer groups first."
   (interactive)
-  (consult-buffer (cons 'hot-buffers-consult-source consult-buffer-sources)))
+  (consult-buffer (cons 'hot-buffers-consult-source
+                        consult-buffer-sources)))
 
 (when nil
 

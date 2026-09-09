@@ -204,6 +204,10 @@ Each element of BUFFERS may be a live buffer or a filename string; see
     (setf (hot-buffers-group-buffers bg) entries)
     (setf (hot-buffers-group-last-focused bg) (and entries (hot-buffers-buffer-buffer (car entries))))))
 
+(defun hot-buffers-new-name-suggestions ()
+  ;; TODO: guess from project, directory, current file names, and anything else that makes sense
+  (list))
+
 (defun hot-buffers-create (name)
   "Define hot buffer group NAME from currently open buffers.
 If confirmed, use the buffers currently visible in the selected
@@ -212,7 +216,9 @@ selection stops as soon as an empty name is entered.  Either way,
 hidden buffers (whose names start with a space) are excluded, and
 the chosen buffers end up arranged left-to-right in the order
 selected."
-  (interactive "sHot buffer group name: ")
+  (interactive
+   (list
+    (completing-read "Hot buffer group name: " (hot-buffers-new-name-suggestions))))
   (let* ((buffers (if (y-or-n-p "Use currently visible buffers? ")
                       (hot-buffers--visible-buffers)
                     (let* ((stop "[stop]")
@@ -392,7 +398,9 @@ While active: `i'/<up> and `k'/<down> repeat `hot-buffers-move-up' and
   (interactive)
   (unless (hot-buffers--active-name)
     (user-error "No hot buffer group is currently active"))
-  (let ((map (make-sparse-keymap)))
+  (let* ((map       (make-sparse-keymap))
+         (exit-fun  (set-transient-map map t (lambda () (hl-line-mode -1)) "Move hot buffer %k"))
+         (exit-mode (lambda () (interactive) (funcall exit-fun))))
     (define-key map "i" #'hot-buffers-move-up)
     (define-key map [up] #'hot-buffers-move-up)
     (define-key map "k" #'hot-buffers-move-down)
@@ -400,7 +408,8 @@ While active: `i'/<up> and `k'/<down> repeat `hot-buffers-move-up' and
     (define-key map "o" #'other-window)
     (define-key map "u" #'hot-buffers-other-window-backward)
     (define-key map "l" #'hot-buffers-cycle-layout)
-    (set-transient-map map t nil "Move hot buffer %k")))
+    (define-key map "q" exit-mode)
+    (define-key map [return] exit-mode)))
 
 (defun hot-buffers-create-and-activate (name)
   "Create hot buffer group NAME, then activate it.
