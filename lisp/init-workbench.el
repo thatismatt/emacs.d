@@ -130,8 +130,8 @@
             ((eq 1 (length no-ext-files))  (car no-ext-files)))))
   (defun matt-toggle-related-file ()
     (interactive)
-    (if-let* ((file-name (buffer-file-name))
-           (related-file (matt-guess-related-file file-name)))
+    (if-let* ((file-name    (buffer-file-name))
+              (related-file (matt-guess-related-file file-name)))
         (find-file related-file)
       (message "No related file found")))
   :bind (:map matt-keymap
