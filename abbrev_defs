@@ -1,19 +1,19 @@
 ;; -*- coding: utf-8; lexical-binding: t -*-
 (define-abbrev-table 'clojure-mode-abbrev-table
   '(
-    ("cap" "(matt.capture/capture :id)" nil :count 0)
     ("cb" "(comment ;;\n()\n\n\n\n)" nil :count 0)
     ("td" ";; TODO:" nil :count 0)
    ))
 
 (define-abbrev-table 'emacs-lisp-mode-abbrev-table
   '(
-    ("td" ";; TODO:" nil :count 2)
+    ("td" ";; TODO:" nil :count 0)
    ))
 
 (define-abbrev-table 'org-mode-abbrev-table
   '(
     ("dt" "** [0/3] Deploy\n   - [ ] QA\n   - [ ] Staging\n   - [ ] Prod" nil :count 0)
+    ("sb" "#+BEGIN_SRC\n\n\n#+END_SRC")
    ))
 
 (define-abbrev-table 'sql-mode-abbrev-table
