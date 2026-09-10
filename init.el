@@ -960,11 +960,17 @@ With prefix ARG also kill all unmodified file buffers."
     (interactive)
     (save-excursion
       (org-clock-find-position nil)
-      ;; TODO: verify that we haven't already clocked out
       (goto-char (line-end-position))
       (insert "--")
       (matt-org-insert-timestamp)
       (org-clock-update-time-maybe)))
+  (defun matt-org-clock-toggle ()
+    (interactive)
+    (save-excursion (org-clock-find-position nil)
+                    ;; are we clocked in or out
+                    (if (re-search-forward "--\\[.*?\\]" (line-end-position) t)
+                        (matt-org-clock-in)
+                      (matt-org-clock-out))))
   (defun matt-org-clock-report ()
     (interactive)
     (save-excursion
@@ -1026,8 +1032,7 @@ With prefix ARG also kill all unmodified file buffers."
                ("C-c <down>"  . org-shiftdown)
                ("M-."         . org-open-at-point))
          (:map matt-keymap
-               ("c i" . matt-org-clock-in)
-               ("c o" . matt-org-clock-out)
+               ("c c" . matt-org-clock-toggle)
                ("c r" . matt-org-clock-report)
                ("c f" . matt-org-clock-fortnight)
                ("l l" . org-store-link)
