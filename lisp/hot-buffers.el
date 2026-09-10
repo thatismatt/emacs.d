@@ -27,6 +27,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'project)
 
 (defgroup hot-buffers nil
   "Arrange and toggle named groups of \"hot\" buffers."
@@ -205,8 +206,19 @@ Each element of BUFFERS may be a live buffer or a filename string; see
     (setf (hot-buffers-group-last-focused bg) (and entries (hot-buffers-buffer-buffer (car entries))))))
 
 (defun hot-buffers-new-name-suggestions ()
-  ;; TODO: guess from project, directory, current file names, and anything else that makes sense
-  (list))
+  "Return suggested names for a new hot buffer group."
+  (let* ((project (project-current))
+         (project-name (when project
+                         (file-name-nondirectory
+                          (directory-file-name (project-root project)))))
+         (dir-name (file-name-nondirectory
+                    (directory-file-name default-directory)))
+         (file-names (delq nil
+                           (mapcar (lambda (b)
+                                     (when-let* ((file (buffer-file-name b)))
+                                       (file-name-base file)))
+                                   (hot-buffers--visible-buffers)))))
+    (delete-dups (delq nil (append (list project-name dir-name) file-names)))))
 
 (defun hot-buffers-create (name)
   "Define hot buffer group NAME from currently open buffers.
