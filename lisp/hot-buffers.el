@@ -184,7 +184,7 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
   (let* ((bg (hot-buffers--group name))
          (entries (mapcar #'hot-buffers--make-buffer-entry buffers)))
     (setf (hot-buffers-group-buffers bg) entries)
-    (setf (hot-buffers-group-last-focused bg) (and entries (hot-buffers-buffer-buffer (car entries))))))
+    (setf (hot-buffers-group-last-focused bg) (when entries (hot-buffers-buffer-buffer (car entries))))))
 
 (defun hot-buffers-new-name-suggestions ()
   "Suggest some hot buffer group names."
@@ -264,8 +264,8 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
              buffers)
     (balance-windows)
     (when-let ((last-focused (hot-buffers-group-last-focused bg))
-               (window (and (buffer-live-p last-focused)
-                            (get-buffer-window last-focused))))
+               (window (when (buffer-live-p last-focused)
+                         (get-buffer-window last-focused))))
       (select-window window))))
 
 (defun hot-buffers--refresh-or-prompt (name was-active)
@@ -411,7 +411,7 @@ is reflected immediately."
     (when (eq (hot-buffers-group-last-focused bg) buffer)
       (setf (hot-buffers-group-last-focused bg)
             (let ((first (car (hot-buffers-group-buffers bg))))
-              (and first (hot-buffers-buffer-buffer first)))))
+              (when first (hot-buffers-buffer-buffer first)))))
     (hot-buffers--refresh-or-prompt name was-active)))
 
 (defun hot-buffers--group-buffer-summary (bg)
