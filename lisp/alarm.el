@@ -8,6 +8,8 @@
 (eval-when-compile (require 'cl-lib))
 
 (require 'seq)
+(require 'time-date)
+(require 'timer)
 
 (defvar alarm-alist nil
   "An alist of alarms.")
@@ -55,13 +57,16 @@ Each function is passed the MESSAGE and TIME as arguments."
       (message "No alarm set for %s." time))))
 
 (defun alarm-triggered (a)
+  "Returns whether the alarm A has been triggered."
   (timer--triggered (caddr a)))
 
 (defun alarm-seconds-till (a)
+  "Returns the total number of seconds until the alarm A triggers."
   (floor (- (float-time (timer--time (caddr a)))
             (float-time (current-time)))))
 
 (defun alarm-format-seconds (seconds)
+  "Return SECONDS in a human readable format."
   (let ((format (cond
                  ((>= seconds (* 60 60)) "%hh %mm %ss")
                  ((>= seconds 60)        "%mm %ss")
@@ -69,12 +74,13 @@ Each function is passed the MESSAGE and TIME as arguments."
     (format-seconds format seconds)))
 
 (defun alarm-format-time (a)
+  "Return formatted string of A's alarm time."
   (format-time-string "%T" (timer--time (caddr a))))
 
 (defun alarm-kill (pos)
-  "Kill Alarm under point."
+  "Kill Alarm under point, i.e. at POS."
   (interactive (list (1- (line-number-at-pos))))
-  (when-let ((a (nth pos alarm-alist)))
+  (when-let* ((a (nth pos alarm-alist)))
     (if (y-or-n-p (format "Are you sure you want to %s alarm '%s'?" (if (alarm-triggered a) "delete" "cancel") (cadr a)))
         (alarm-cancel a)
       (message "Alarm '%s' not %s." (cadr a) (if (alarm-triggered a) "deleted" "cancelled")))
@@ -115,20 +121,40 @@ Each function is passed the MESSAGE and TIME as arguments."
   (switch-to-buffer (alarm-get-buffer)))
 
 (defun alarm-next ()
+  "Display the name and time until the next alarm."
   (interactive)
   (let ((untriggered (seq-remove #'alarm-triggered alarm-alist)))
     (if (eq untriggered '()) (message "No alarms set.")
       (let ((a (car (seq-sort-by #'alarm-seconds-till #'< untriggered))))
         (message "Next alarm: %s in %s" (cadr a) (alarm-format-seconds (alarm-seconds-till a)))))))
 
+(defun alarm-time-suggestions ()
+  "Return a list of suggested times for an alarm."
+  (list "1 min" "2 mins" "5 mins" "10 mins"
+        (format-time-string "%H:00" (time-add (current-time) (* 60 60)))
+        (format-time-string "%H:00" (time-add (current-time) (* 2 60 60)))))
+
 ;;;###autoload
 (defun alarm (time message)
-  "Set an alarm.
-An alarm will occur at TIME with the MESSAGE.
-The time format is the same accepted by `run-at-time'.
-For example \"11:30am\" or \"5 mins\"."
-  (interactive "sTime: \nsMessage: ")
-  (let* ((alarm-timer (run-at-time time nil 'alarm-action message time))
+  "Set an alarm, to occur at TIME with the MESSAGE.
+The time format can be specified as an absolute or relative value,
+e.g. \"11:30am\", \"5 mins\", \"1h\"."
+  (interactive
+   (list
+    ;; TODO: use a more complete invocation of completing-read - in particular for history
+    ;;   - (completing-read PROMPT COLLECTION &optional PREDICATE REQUIRE-MATCH INITIAL-INPUT HIST DEF INHERIT-INPUT-METHOD)
+    (completing-read "Time: " (alarm-time-suggestions) )
+    (completing-read "Message: " '("Meeting" "Coffee"))))
+  (let* ((time (replace-regexp-in-string "\\([0-9]\\)\\([hms]\\)$"
+                                         (lambda (_)
+                                           (format "%s %s"
+                                                   (match-string 1 time)
+                                                   (pcase (match-string 2 time)
+                                                     ("s" "sec")
+                                                     ("m" "min")
+                                                     ("h" "hour"))))
+                                         time))
+         (alarm-timer (run-at-time time nil 'alarm-action message time))
          (a `(,time ,message ,alarm-timer)))
     (add-to-list 'alarm-alist a)
     (message "Alarm will go off in %s" (alarm-format-seconds (alarm-seconds-till a)))
