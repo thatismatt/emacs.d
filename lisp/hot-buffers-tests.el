@@ -265,13 +265,12 @@ afterwards regardless of errors in BODY."
       (should (equal (list "b2") (hot-buffers-tests--group-buffer-names "g")))
       (should (eq b2 (hot-buffers-group-last-focused (hot-buffers--group "g")))))))
 
-(ert-deftest hot-buffers-test-remove-buffer-closes-out-when-emptied ()
+(ert-deftest hot-buffers-test-remove-buffer-errors-when-emptying-active-group ()
   (hot-buffers-tests--with-sandbox
     (hot-buffers-tests--with-buffers (b1)
       (hot-buffers-save "g" (list b1))
       (hot-buffers-activate "g")
-      (setq hot-buffers-stash (current-window-configuration))
-      (hot-buffers-remove-buffer "g" b1)
+      (should-error (hot-buffers-remove-buffer "g" b1) :type 'user-error)
       (should (null (hot-buffers-group-buffers (hot-buffers--group "g"))))
       (should (null (hot-buffers--active-name))))))
 

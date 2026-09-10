@@ -269,24 +269,10 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
       (select-window window))))
 
 (defun hot-buffers--refresh-or-prompt (name was-active)
-  "Reflect a change just made to hot buffer group NAME's display.
-WAS-ACTIVE should be whether NAME was active before the change (this
-can no longer be determined afterwards, since a change to NAME's
-buffers invalidates the very check used to detect it).  If WAS-ACTIVE,
-re-activate NAME immediately to show the change, or restore the prior
-window configuration if it has no buffers left (bypassing
-`hot-buffers-back', which would fail its own now-stale active check).
-Otherwise, ask before activating NAME, and only if it actually has
-buffers."
-  (cond
-   (was-active
-    (if (hot-buffers-group-buffers (hot-buffers--group name))
-        (hot-buffers-activate name)
-      (when hot-buffers-stash
-        (set-window-configuration hot-buffers-stash))))
-   ((and (hot-buffers-group-buffers (hot-buffers--group name))
-         (y-or-n-p (format "Activate hot buffer group %s now? " name)))
-    (hot-buffers-activate name))))
+  "Re-display hot buffer group NAME's display, don't prompt if WAS-ACTIVE is true."
+  (when (or was-active
+            (y-or-n-p (format "Activate hot buffer group %s now? " name)))
+    (hot-buffers-activate name)))
 
 (defun hot-buffers-apply-layout (name layout)
   "Set hot buffer group NAME's layout to LAYOUT and apply."
