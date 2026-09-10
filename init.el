@@ -143,6 +143,10 @@ Focus change event is debounced so we don't gc on focus."
   "Define key sequence KEY as DEF in personal keymap."
   (define-key matt-keymap (kbd key) def))
 
+(defun matt-undefine-key (key)
+  "Inverse of `matt-define-key', unbinds KEY from personal keymap."
+  (define-key matt-keymap (kbd key) nil))
+
 ;; themes
 (setq custom-theme-load-path
       (cons (expand-file-name "themes/" user-emacs-directory) custom-theme-load-path))
