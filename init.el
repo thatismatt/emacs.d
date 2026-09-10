@@ -1,4 +1,4 @@
-;;; init --- Matt Lee's init file  -*- lexical-binding: t, no-byte-compile: t -*-
+;;; init --- Matt Lee's init file  -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;;; Commentary:
 ;; Lots of tweaks to my Emacs.
@@ -500,7 +500,7 @@ Focus change event is debounced so we don't gc on focus."
 
 (use-package isearch
   :bind (:map isearch-mode-map
-              ("C-." . 'isearch-forward-symbol-at-point)))
+              ("C-." . isearch-forward-symbol-at-point)))
 
 (use-package buffer-naming
   :config
