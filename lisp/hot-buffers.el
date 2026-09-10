@@ -412,13 +412,10 @@ While active: `i'/<up> and `k'/<down> repeat `hot-buffers-move-up' and
     (define-key map [return] exit-mode)))
 
 (defun hot-buffers-create-and-activate (name)
-  "Create hot buffer group NAME, then activate it.
-See `hot-buffers-create' for how NAME and its buffers are chosen.
-Activates immediately if NAME is already active, otherwise asks first."
+  "Create hot buffer group NAME and then activate it."
   (interactive "sHot buffer group name: ")
-  (let ((was-active (equal name (hot-buffers--active-name))))
-    (hot-buffers-create name)
-    (hot-buffers--refresh-or-prompt name was-active)))
+  (hot-buffers-create name)
+  (hot-buffers-activate name))
 
 (defun hot-buffers-delete (name)
   "Delete hot buffer group NAME."
