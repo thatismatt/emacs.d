@@ -1849,18 +1849,19 @@ e.g. 2020012016131337, 2020-01-20_16-13-13, 1621854380123 or 1621854380."
         (replace-match (format format-string new-value)))
     (error "Nothing matched at point")))
 
-(defun matt-increment-at-point ()
-  "Increment the thing at point."
-  (interactive)
-  (matt-change-at-point '1+))
+(defun matt-increment-at-point (&optional arg)
+  "Increment the thing at point, with ARG increment by that amount."
+  (interactive "p")
+  (matt-change-at-point (lambda (x) (+ x (or arg 1)))))
 (matt-define-key "p +" 'matt-increment-at-point)
 (matt-define-key "p =" 'matt-increment-at-point)
 
-(defun matt-decrement-at-point ()
-  "Decrement the thing at point."
-  (interactive)
-  (matt-change-at-point '1-))
+(defun matt-decrement-at-point (&optional arg)
+  "Decrement the thing at point, with ARG Decrement by that amount."
+  (interactive "p")
+  (matt-change-at-point (lambda (x) (- x (or arg 1)))))
 (matt-define-key "p -" 'matt-decrement-at-point)
+(matt-define-key "p _" 'matt-decrement-at-point)
 
 (defun matt-adjust-at-point ()
   "Start interactive adjustment of the thing at point."
