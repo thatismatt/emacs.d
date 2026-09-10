@@ -218,7 +218,8 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
                         (push (get-buffer b) selected)
                         (setq candidates (delete b candidates)))
                       (nreverse selected)))))
-    (hot-buffers-save name buffers)))
+    (hot-buffers-save name buffers))
+  name)
 
 (defun hot-buffers-set-layout (name layout)
   "Set hot buffer group NAME to use LAYOUT, a key into `hot-buffers-layouts'."
@@ -381,11 +382,11 @@ is reflected immediately."
     (define-key map "q" exit-mode)
     (define-key map [return] exit-mode)))
 
-(defun hot-buffers-create-and-activate (name)
-  "Create hot buffer group NAME and then activate it."
-  (interactive "sHot buffer group name: ")
-  (hot-buffers-create name)
-  (hot-buffers-activate name))
+(defun hot-buffers-create-and-activate ()
+  "Create hot buffer group and activate it."
+  (interactive)
+  (let ((name (call-interactively #'hot-buffers-create)))
+    (hot-buffers-activate name)))
 
 (defun hot-buffers-delete (name)
   "Delete hot buffer group NAME."
