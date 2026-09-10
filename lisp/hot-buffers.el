@@ -36,20 +36,17 @@
 
 (cl-defstruct hot-buffers-group
   "A named arrangement of \"hot\" buffers.
-BUFFERS is a list of `hot-buffers-buffer' entries.  LAST-FOCUSED holds
-a buffer object, not a name, so a killed buffer is detected via
-`buffer-live-p' instead of being silently re-created under its old
-name.  LAYOUT is a key into `hot-buffers-layouts'."
+BUFFERS is a list of `hot-buffers-buffer' entries.
+LAST-FOCUSED holds a buffer object (not a name, to allow kill detection).
+LAYOUT is a key into `hot-buffers-layouts'."
   (buffers nil)
   (last-focused nil)
   (layout 'columns))
 
 (cl-defstruct hot-buffers-buffer
   "One buffer entry in a `hot-buffers-group'.
-BUFFER may be nil if this entry has never been opened (e.g. it was
-defined by filename only, see `hot-buffers-save') or has been killed
-and declined for recovery.  FILE, when non-nil, allows recovering or
-lazily opening BUFFER via `find-file-noselect'."
+BUFFER is nil for unopened files.
+FILE, when non-nil, allows recovery / lazy opening."
   (buffer nil)
   (file nil))
 
@@ -57,10 +54,7 @@ lazily opening BUFFER via `find-file-noselect'."
   "Alist of (NAME . `hot-buffers-group') hot buffer groups.")
 
 (defvar hot-buffers-stash nil
-  "Window configuration to restore via `hot-buffers-back'.
-Captured by `hot-buffers-activate' only when no hot buffer group is
-already active, so switching directly between groups doesn't
-overwrite it with an in-between hot-buffers layout.")
+  "Window configuration to restore via `hot-buffers-back'.")
 
 (defun hot-buffers--group (name)
   "Return the `hot-buffers-group' for NAME, creating it if necessary."
@@ -72,8 +66,7 @@ overwrite it with an in-between hot-buffers layout.")
         group)))
 
 (defun hot-buffers--grid-row-counts (n)
-  "Return per-row buffer counts for a near-square grid of N buffers.
-Earlier rows are filled first; the last row gets any remainder."
+  "Return per-row buffer counts for a near-square grid of N buffers."
   (let* ((cols (ceiling (sqrt n)))
          (rows (ceiling n cols))
          (remaining n)
@@ -85,42 +78,35 @@ Earlier rows are filled first; the last row gets any remainder."
     (nreverse counts)))
 
 (defun hot-buffers-layout-columns (buffers)
-  "Arrange BUFFERS left-to-right in a single row via `split-window-right'.
-Assumes the selected window is the only window in the frame."
+  "Arrange BUFFERS left-to-right in a single row."
   (switch-to-buffer (car buffers))
   (dolist (buffer (cdr buffers))
     (select-window (split-window-right))
     (switch-to-buffer buffer)))
 
 (defun hot-buffers-layout-rows (buffers)
-  "Arrange BUFFERS top-to-bottom in a single column via `split-window-below'.
-Assumes the selected window is the only window in the frame."
+  "Arrange BUFFERS top-to-bottom in a single column."
   (switch-to-buffer (car buffers))
   (dolist (buffer (cdr buffers))
     (select-window (split-window-below))
     (switch-to-buffer buffer)))
 
 (defun hot-buffers-layout-split-columns (buffers)
-  "Arrange BUFFERS with the first on its own row and the rest as columns below.
-Assumes the selected window is the only window in the frame."
+  "Arrange BUFFERS with first on its own row and rest as columns below."
   (switch-to-buffer (car buffers))
   (when (cdr buffers)
     (select-window (split-window-below))
     (hot-buffers-layout-columns (cdr buffers))))
 
 (defun hot-buffers-layout-split-rows (buffers)
-  "Arrange BUFFERS with the first on its own column and the rest as rows beside it.
-Assumes the selected window is the only window in the frame."
+  "Arrange BUFFERS with first on its own column and rest as rows beside it."
   (switch-to-buffer (car buffers))
   (when (cdr buffers)
     (select-window (split-window-right))
     (hot-buffers-layout-rows (cdr buffers))))
 
 (defun hot-buffers-layout-grid (buffers)
-  "Arrange BUFFERS in a near-square grid of rows and columns.
-Rows are created via `split-window-below'; each row's buffers are
-then laid out left-to-right within it via `split-window-right'.
-Assumes the selected window is the only window in the frame."
+  "Arrange BUFFERS in a near-square grid of rows and columns."
   (let* ((row-counts (hot-buffers--grid-row-counts (length buffers)))
          (row-windows (list (selected-window)))
          (remaining buffers))
@@ -156,14 +142,14 @@ Assumes the selected window is the only window in the frame."
 
 (defun hot-buffers--active-name ()
   "Return the name of the hot buffer group currently active, or nil.
-When several groups qualify (their buffers are all a superset of what's
-currently visible -- e.g. because they share buffers), the smallest such
-group is preferred, since it's the more specific match."
+This is calculated via `hot-buffers-group-active-p' with ties split on smallest group."
   (let (best)
     (dolist (group hot-buffers-groups)
       (when (hot-buffers-group-active-p (car group))
         (let ((buffers (hot-buffers-group-buffers (cdr group))))
-          (when (or (not best) (< (length buffers) (length (hot-buffers-group-buffers (cdr best)))))
+          (when (or (not best)
+                    (< (length buffers)
+                       (length (hot-buffers-group-buffers (cdr best)))))
             (setq best group)))))
     (car best)))
 
@@ -185,28 +171,23 @@ group is preferred, since it's the more specific match."
     (split-rows    . hot-buffers-layout-split-rows)
     (grid          . hot-buffers-layout-grid))
   "Alist of (LAYOUT-NAME . FUNCTION) usable as a group's :layout.
-Each FUNCTION takes a list of live buffers and arranges them into
-that many windows, starting from a single selected window.")
+Each FUNCTION takes a list of buffers and arranges them into windows.")
 
 (defun hot-buffers--make-buffer-entry (buffer-or-file)
-  "Return a `hot-buffers-buffer' wrapping BUFFER-OR-FILE.
-BUFFER-OR-FILE may be a live buffer, or a filename string that is not
-visited until the group is activated (see `hot-buffers--resolve-buffer')."
+  "Return a `hot-buffers-buffer' wrapping BUFFER-OR-FILE, a live buffer or unopened file."
   (if (bufferp buffer-or-file)
       (make-hot-buffers-buffer :buffer buffer-or-file :file (buffer-file-name buffer-or-file))
     (make-hot-buffers-buffer :buffer nil :file (expand-file-name buffer-or-file))))
 
 (defun hot-buffers-save (name buffers)
-  "Set hot buffer group NAME's buffers to BUFFERS, focusing the first.
-Each element of BUFFERS may be a live buffer or a filename string; see
-`hot-buffers--make-buffer-entry'."
+  "Set hot buffer group NAME's buffers to BUFFERS, focusing the first."
   (let* ((bg (hot-buffers--group name))
          (entries (mapcar #'hot-buffers--make-buffer-entry buffers)))
     (setf (hot-buffers-group-buffers bg) entries)
     (setf (hot-buffers-group-last-focused bg) (and entries (hot-buffers-buffer-buffer (car entries))))))
 
 (defun hot-buffers-new-name-suggestions ()
-  "Return suggested names for a new hot buffer group."
+  "Suggest some hot buffer group names."
   (let* ((project (project-current))
          (project-name (when project
                          (file-name-nondirectory
@@ -221,13 +202,7 @@ Each element of BUFFERS may be a live buffer or a filename string; see
     (delete-dups (delq nil (append (list project-name dir-name) file-names)))))
 
 (defun hot-buffers-create (name)
-  "Define hot buffer group NAME from currently open buffers.
-If confirmed, use the buffers currently visible in the selected
-frame's windows as-is, skipping manual selection.  Otherwise,
-selection stops as soon as an empty name is entered.  Either way,
-hidden buffers (whose names start with a space) are excluded, and
-the chosen buffers end up arranged left-to-right in the order
-selected."
+  "Start an interactive process to create a hot buffer group, called NAME, return NAME."
   (interactive
    (list
     (completing-read "Hot buffer group name: " (hot-buffers-new-name-suggestions))))
@@ -246,20 +221,14 @@ selected."
     (hot-buffers-save name buffers)))
 
 (defun hot-buffers-set-layout (name layout)
-  "Set hot buffer group NAME to use LAYOUT.
-LAYOUT is a key into `hot-buffers-layouts'."
+  "Set hot buffer group NAME to use LAYOUT, a key into `hot-buffers-layouts'."
   (interactive
    (let ((name (hot-buffers--guess-name)))
      (list name (intern (completing-read "Layout: " (mapcar #'car hot-buffers-layouts) nil t)))))
   (setf (hot-buffers-group-layout (hot-buffers--group name)) layout))
 
 (defun hot-buffers--resolve-buffer (entry)
-  "Return a live buffer for ENTRY, opening or recovering it if necessary.
-If ENTRY has never been opened (its buffer is nil, e.g. it was defined
-by filename via `hot-buffers-save'), silently open its file.  If its
-buffer has since been killed, ask before recovering it from its file.
-Either way ENTRY is updated in place.  Returns nil, so the caller can
-drop ENTRY, if there is no live buffer and nothing to recover from."
+  "Return a live buffer for ENTRY, opening or recovering it if necessary."
   (let ((buffer (hot-buffers-buffer-buffer entry))
         (file (hot-buffers-buffer-file entry)))
     (cond
@@ -270,11 +239,7 @@ drop ENTRY, if there is no live buffer and nothing to recover from."
       (setf (hot-buffers-buffer-buffer entry) (find-file-noselect file))))))
 
 (defun hot-buffers-activate (name)
-  "Activate the hot buffer group NAME using its configured layout.
-Selects whichever buffer had focus last time (defaulting to the
-first).  Buffers that have since been killed are recovered from file
-if possible (see `hot-buffers--resolve-buffer'), or otherwise pruned
-from the group."
+  "Activate the hot buffer group NAME using its configured layout."
   (interactive (list (hot-buffers--read-name)))
   (let* ((bg       (hot-buffers--group name))
          (all      (hot-buffers-group-buffers bg))
@@ -323,9 +288,7 @@ buffers."
     (hot-buffers-activate name))))
 
 (defun hot-buffers-apply-layout (name layout)
-  "Set hot buffer group NAME's layout to LAYOUT and apply.
-See `hot-buffers-set-layout' for details.  Activates NAME immediately
-if it's already active, otherwise asks first."
+  "Set hot buffer group NAME's layout to LAYOUT and apply."
   (interactive
    (list (hot-buffers--guess-name)
          (intern (completing-read "Layout: " (mapcar #'car hot-buffers-layouts) nil t))))
@@ -334,8 +297,7 @@ if it's already active, otherwise asks first."
     (hot-buffers--refresh-or-prompt name was-active)))
 
 (defun hot-buffers-cycle-layout ()
-  "Switch the active hot buffer group to its next layout.
-Cycles through `hot-buffers-layouts' in order, wrapping around."
+  "Cycles through `hot-buffers-layouts' for active hot buffer group."
   (interactive)
   (let* ((name    (or (hot-buffers--active-name)
                       (user-error "No hot buffer group is currently active")))
@@ -402,11 +364,7 @@ is reflected immediately."
   (other-window -1))
 
 (defun hot-buffers-move-mode ()
-  "Interactively move the current buffer within the active hot buffer group.
-While active: `i'/<up> and `k'/<down> repeat `hot-buffers-move-up' and
-`hot-buffers-move-down'; `o' calls `other-window'; `u' calls
-`hot-buffers-other-window-backward'; `l' repeats
-`hot-buffers-cycle-layout'.  Any other key exits."
+  "Interactively modify the active hot buffer group."
   (interactive)
   (unless (hot-buffers--active-name)
     (user-error "No hot buffer group is currently active"))
@@ -438,8 +396,7 @@ While active: `i'/<up> and `k'/<down> repeat `hot-buffers-move-up' and
   (setq hot-buffers-groups (assoc-delete-all name hot-buffers-groups #'equal)))
 
 (defun hot-buffers-add-buffer (name buffer)
-  "Add BUFFER to hot buffer group NAME.
-Activates NAME immediately if it's already active, otherwise asks first."
+  "Add BUFFER to hot buffer group NAME."
   (interactive
    (list (hot-buffers--guess-name)
          (get-buffer (read-buffer "Add buffer: " (current-buffer) t))))
@@ -452,8 +409,7 @@ Activates NAME immediately if it's already active, otherwise asks first."
     (hot-buffers--refresh-or-prompt name was-active)))
 
 (defun hot-buffers-remove-buffer (name buffer)
-  "Remove BUFFER from hot buffer group NAME.
-Activates NAME immediately if it's already active, otherwise asks first."
+  "Remove BUFFER from hot buffer group NAME."
   (interactive
    (let* ((name (hot-buffers--guess-name))
           (buffers (delq nil (mapcar #'hot-buffers-buffer-buffer (hot-buffers-group-buffers (hot-buffers--group name))))))
@@ -542,11 +498,7 @@ Activates NAME immediately if it's already active, otherwise asks first."
 (defvar hot-buffers-keymap (make-sparse-keymap)
   "Keymap of hot-buffers commands, meant to be bound to a prefix key.")
 
-;; `setcdr' mutates the keymap in place rather than replacing the variable's
-;; value, so re-evaluating this file (or the buffer) picks up added, removed
-;; or rebound keys even after `hot-buffers-keymap' has already been bound to
-;; a prefix key elsewhere -- a plain `defvar-keymap' only takes effect once,
-;; since it expands to a `defvar' and is therefore a no-op on reload.
+;; `setcdr' hack makes this re-eval friendly, which defvar isn't
 (setcdr hot-buffers-keymap
         (cdr (define-keymap
                "n" #'hot-buffers-create-and-activate    ;; "new"
