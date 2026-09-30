@@ -252,7 +252,7 @@
     (interactive)
     (goto-char (line-beginning-position))
     (org-insert-heading nil nil :top)
-    (insert "F?")
+    (insert "F000 -  75:00")
     (org-insert-subheading nil)
     (insert "Forecast")
     (let* (;; TODO: find the previous Monday, if not today - e.g. bank holidays
@@ -282,7 +282,7 @@
             ;; MTWTF    MTWT
             '(0 1 2 3 4 7 8 9 10)))
     (org-insert-heading nil)
-    (insert "W?")
+    (insert "W000-000 - 9")
     (matt-org-clock-in))
   :bind ((:map org-mode-map
                ("C-<up>"      . org-backward-element)
