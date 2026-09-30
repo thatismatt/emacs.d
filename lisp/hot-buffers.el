@@ -153,15 +153,15 @@ This is calculated via `hot-buffers-group-active-p' with ties split on smallest 
             (setq best group)))))
     (car best)))
 
-(defun hot-buffers--read-name ()
-  "Prompt for an existing hot buffer group."
-  (completing-read "Hot buffer group: " (mapcar #'car hot-buffers-groups) nil t))
+(defun hot-buffers--read-name (action)
+  "Prompt for an existing hot buffer group, informing user of intended ACTION."
+  (completing-read (format "%s hot buffer group: " action) (mapcar #'car hot-buffers-groups) nil t))
 
-(defun hot-buffers--guess-name ()
-  "Return active group guess or prompt for an existing hot buffer group, prefix arg to force prompting."
+(defun hot-buffers--guess-name (action)
+  "Return a hot buffer group name, either the active or prompted (with ACTION), prefix arg to force prompting."
   (let ((active (hot-buffers--active-name)))
     (if (or current-prefix-arg (not active))
-        (hot-buffers--read-name)
+        (hot-buffers--read-name action)
       active)))
 
 (defvar hot-buffers-layouts
@@ -224,8 +224,8 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
 (defun hot-buffers-set-layout (name layout)
   "Set hot buffer group NAME to use LAYOUT, a key into `hot-buffers-layouts'."
   (interactive
-   (let ((name (hot-buffers--guess-name)))
-     (list name (intern (completing-read "Layout: " (mapcar #'car hot-buffers-layouts) nil t)))))
+   (list (hot-buffers--guess-name "Layout")
+         (intern (completing-read "Layout: " (mapcar #'car hot-buffers-layouts) nil t))))
   (setf (hot-buffers-group-layout (hot-buffers--group name)) layout))
 
 (defun hot-buffers--resolve-buffer (entry)
@@ -241,7 +241,7 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
 
 (defun hot-buffers-activate (name)
   "Activate the hot buffer group NAME using its configured layout."
-  (interactive (list (hot-buffers--read-name)))
+  (interactive (list (hot-buffers--read-name "Activate")))
   (let* ((bg       (hot-buffers--group name))
          (all      (hot-buffers-group-buffers bg))
          (resolved (mapcar (lambda (e) (cons e (hot-buffers--resolve-buffer e))) all))
@@ -277,7 +277,7 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
 (defun hot-buffers-apply-layout (name layout)
   "Set hot buffer group NAME's layout to LAYOUT and apply."
   (interactive
-   (list (hot-buffers--guess-name)
+   (list (hot-buffers--guess-name "Layout")
          (intern (completing-read "Layout: " (mapcar #'car hot-buffers-layouts) nil t))))
   (let ((was-active (equal name (hot-buffers--active-name))))
     (hot-buffers-set-layout name layout)
@@ -311,7 +311,7 @@ Each FUNCTION takes a list of buffers and arranges them into windows.")
   (interactive)
   (if (hot-buffers--active-name)
       (hot-buffers-back)
-    (hot-buffers-activate (hot-buffers--read-name))))
+    (hot-buffers-activate (hot-buffers--read-name "Activate"))))
 
 (defun hot-buffers--move (delta)
   "Move the current buffer DELTA positions within the active hot buffer group.
@@ -379,13 +379,13 @@ is reflected immediately."
   (interactive
    (progn
      (unless hot-buffers-groups (user-error "No hot buffer groups to delete"))
-     (list (hot-buffers--read-name))))
+     (list (hot-buffers--read-name "Delete"))))
   (setq hot-buffers-groups (assoc-delete-all name hot-buffers-groups #'equal)))
 
 (defun hot-buffers-add-buffer (name buffer)
   "Add BUFFER to hot buffer group NAME."
   (interactive
-   (list (hot-buffers--guess-name)
+   (list (hot-buffers--guess-name "Add to")
          (get-buffer (read-buffer "Add buffer: " (current-buffer) t))))
   (let* ((bg (hot-buffers--group name))
          (buffers (hot-buffers-group-buffers bg))
@@ -398,11 +398,12 @@ is reflected immediately."
 (defun hot-buffers-remove-buffer (name buffer)
   "Remove BUFFER from hot buffer group NAME."
   (interactive
-   (let* ((name (hot-buffers--guess-name))
+   (let* ((name (hot-buffers--guess-name "Remove from"))
           (buffers (delq nil (mapcar #'hot-buffers-buffer-buffer (hot-buffers-group-buffers (hot-buffers--group name))))))
      (unless buffers
        (user-error "Hot buffer group %s has no buffers to remove" name))
-     (list name (get-buffer (completing-read "Remove buffer: " (mapcar #'buffer-name buffers) nil t nil nil (buffer-name (current-buffer)))))))
+     (list name
+           (get-buffer (completing-read "Remove buffer: " (mapcar #'buffer-name buffers) nil t nil nil (buffer-name (current-buffer)))))))
   (let* ((bg (hot-buffers--group name))
          (was-active (equal name (hot-buffers--active-name))))
     (setf (hot-buffers-group-buffers bg)
