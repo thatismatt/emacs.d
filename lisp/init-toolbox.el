@@ -315,7 +315,10 @@
   :hook (org-mode . org-bullets-mode))
 
 (use-package agent-shell
-  :ensure t)
+  :ensure t
+  :bind (:map agent-shell-mode-map
+              ("n" . nil)
+              ("p" . nil)))
 
 (use-package alarm
   :config
