@@ -249,15 +249,15 @@
   (insert "(matt.capture/capture :" (or (matt-get-defun-name-at-point) "capture") ")"))
 (matt-define-key "i c" 'matt-insert-capture)
 
-(defun matt-inspect-capture ()
+(defun matt-cider-inspect-capture ()
   "Inspect the captured environment for capture-id at point."
   (interactive)
   (let ((capture-id (thing-at-point 'symbol)))
     ;; TODO: test that capture-id is a keyword: (string-prefix-p ":" capture-id)
     (cider-inspect-expr (concat "(matt.capture/captured-bindings " capture-id ")") nil)))
-(matt-define-key "M-i" 'matt-inspect-capture) ;; like cider-inspect "C-c M-i"
+(matt-define-key "M-i" 'matt-cider-inspect-capture) ;; like cider-inspect "C-c M-i"
 
-(defun matt-jump-to-capture ()
+(defun matt-cider-jump-to-capture ()
   "Jump to the location of the capture identified by the keyword at point."
   (interactive)
   (let ((capture-id (thing-at-point 'symbol)))
@@ -274,7 +274,7 @@
                                                          nil
                                                          nil
                                                          nil))))
-(matt-define-key "M-." 'matt-jump-to-capture)
+(matt-define-key "M-." 'matt-cider-jump-to-capture)
 
 (defun matt-cider-beep (&optional arg)
   "Beep! Continuous when prefix ARG is set."
@@ -328,7 +328,7 @@
                                     "  (println)" ;; ensure marker is alone on a line
                                     "  (println \"" marker "\")"
                                     "  (matt.pp/print-table result))")
-                            (let ((res ""))
+                            (let ((output ""))
                               ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
                               (nrepl-make-response-handler
                                (current-buffer)
@@ -336,8 +336,8 @@
                                (lambda (_buffer value) ;; stdout-handler
                                  ;; ignore everything prior to marker
                                  (if (equal value (concat marker "\n"))
-                                     (setq res "")
-                                   (setq res (concat res value))))
+                                     (setq output "")
+                                   (setq output (concat output value))))
                                nil                     ;; stderr-handler
                                (lambda (buffer)        ;; done-handler
                                  (with-current-buffer buffer
@@ -345,9 +345,9 @@
                                      (goto-char insertion-point)
                                      ;; edge case: at eob - taken from cider-eval-pprint-with-multiline-comment-handler
                                      (unless (bolp) (insert "\n"))
-                                     (if (string-empty-p res)
+                                     (if (string-empty-p output)
                                          (message "=> No result")
-                                       (cider-maybe-insert-multiline-comment res
+                                       (cider-maybe-insert-multiline-comment output
                                                                              cider-comment-prefix
                                                                              cider-comment-continued-prefix
                                                                              "\n"))))))))))
