@@ -123,6 +123,7 @@
   (global-flycheck-mode)
   :config
   (setq flycheck-emacs-lisp-load-path 'inherit)
+  (flycheck-add-mode 'emacs-lisp 'lisp-interaction-mode)
   (defun matt-flycheck-navigate ()
     (interactive)
     (let ((map (make-sparse-keymap)))
