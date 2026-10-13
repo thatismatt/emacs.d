@@ -189,8 +189,6 @@
     (let ((params (cider--update-params
                    (list :project-type 'babashka
                          :project-dir (or project-dir user-emacs-directory)
-                         ;; TODO: always creates the same session called "babashka"
-                         ;; TODO: use existing host & port config so that we double up with the existing session: :host "localhost" :port 000000
                          :session-name "babashka"
                          :repl-type 'clj))))
       (cider--start-nrepl-server
@@ -244,6 +242,12 @@
       (kill-new defun-name))))
 (matt-define-key "i k" 'matt-defun-name-at-point)
 
+(defun matt-keyword-at-point ()
+  "Return the keyword at point, or nil if none is found."
+  (let ((kwd (thing-at-point 'symbol)))
+    (when (string-prefix-p ":" kwd)
+      kwd)))
+
 (defun matt-insert-capture ()
   "Insert an environment capture form, named according to the containing function."
   (interactive)
@@ -253,29 +257,42 @@
 (defun matt-cider-inspect-capture ()
   "Inspect the captured environment for capture-id at point."
   (interactive)
-  (let ((capture-id (thing-at-point 'symbol)))
-    ;; TODO: test that capture-id is a keyword: (string-prefix-p ":" capture-id)
+  (let ((capture-id (matt-keyword-at-point)))
     (cider-inspect-expr (concat "(matt.capture/captured-bindings " capture-id ")") nil)))
 (matt-define-key "M-i" 'matt-cider-inspect-capture) ;; like cider-inspect "C-c M-i"
 
-(defun matt-cider-jump-to-capture ()
-  "Jump to the location of the capture identified by the keyword at point."
+(defun matt-cider-list-capture-ids ()
+  "Return the capture ids with invocation counts."
+  (let* ((response (cider-nrepl-sync-request:eval "(matt.capture/captured-id-counts)"))
+         (counts (parseedn-read-str (nrepl-dict-get response "value")))
+         alist)
+    (maphash (lambda (capture-id count) (push (cons capture-id count) alist)) counts)
+    (sort alist (lambda (a b) (string< (symbol-name (car a)) (symbol-name (car b)))))))
+
+(defun matt-cider-jump-to-capture (capture-id)
+  "Jump to the location of the capture identified CAPTURE-ID."
+  (xref--push-markers (current-buffer) (point) (selected-window)) ;; HACK: integrate with xref (so M-, works) - do this properly via an xref backend
+  (cider-interactive-eval (concat "(matt.capture/captured-meta " capture-id ")")
+                          (cider-make-eval-handler
+                           :buffer (current-buffer)
+                           :on-value (lambda (value)
+                                       (let ((result (parseedn-read-str value '((namespace . identity)))))
+                                         (find-file (gethash :file result))
+                                         (goto-line (gethash :line result)))))))
+
+(defun matt-cider-jump-to-capture-dwim ()
+  "Jump to the location of the capture."
   (interactive)
-  (let ((capture-id (thing-at-point 'symbol)))
-    ;; TODO: test that capture-id is a keyword: (string-prefix-p ":" capture-id)
-    ;; TODO: allow selection from (matt.capture/captured-ids)
-    (xref--push-markers (current-buffer) (point) (selected-window)) ;; HACK: integrate with xref (so M-, works) - do this properly via an xref backend
-    (cider-interactive-eval (concat "(matt.capture/captured-meta " capture-id ")")
-                            ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
-                            (nrepl-make-response-handler (current-buffer)
-                                                         (lambda (_buffer value)
-                                                           (let ((result (parseedn-read-str value '((namespace . identity)))))
-                                                             (find-file (gethash :file result))
-                                                             (goto-line (gethash :line result))))
-                                                         nil
-                                                         nil
-                                                         nil))))
-(matt-define-key "M-." 'matt-cider-jump-to-capture)
+  (when-let ((capture-id (or (matt-keyword-at-point)
+                             (let* ((counts (matt-cider-list-capture-ids))
+                                    (completion-extra-properties
+                                     (list :annotation-function
+                                           (lambda (candidate)
+                                             (format " (%d invocations)" (alist-get (intern candidate) counts))))))
+                               (completing-read "Capture ID: "
+                                                 (mapcar (lambda (pair) (symbol-name (car pair))) counts))))))
+    (matt-cider-jump-to-capture capture-id)))
+(matt-define-key "M-." 'matt-cider-jump-to-capture-dwim)
 
 (defun matt-cider-beep (&optional arg)
   "Beep! Continuous when prefix ARG is set."
@@ -293,29 +310,26 @@
   "Save the qualified name of the function at point to the kill ring."
   (interactive)
   (cider-interactive-eval (concat "`" (matt-get-defun-name-at-point))
-                          ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
-                          (nrepl-make-response-handler (current-buffer)
-                                                       (lambda (_buffer value)
-                                                         (message "Saved: %s" value)
-                                                         (kill-new value))
-                                                       nil
-                                                       nil
-                                                       nil)))
+                          (cider-make-eval-handler
+                           :buffer (current-buffer)
+                           :on-value (lambda (value)
+                                       (message "Saved: %s" value)
+                                       (kill-new value)))))
 
 (defun matt-cider-kill-ring-save-qualified-symbol-name ()
   "Save the qualified name of the symbol at point to the kill ring."
   (interactive)
   (when-let* ((s (thing-at-point 'symbol)))
     (cider-interactive-eval (concat "`" s)
-                            ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
-                            (nrepl-make-response-handler (current-buffer)
-                                                         (lambda (_buffer value)
-                                                           (message "Saved: %s" value)
-                                                           (kill-new value))
-                                                         nil
-                                                         nil
-                                                         nil))))
+                            (cider-make-eval-handler
+                             :buffer (current-buffer)
+                             :on-value (lambda (_buffer value)
+                                         (message "Saved: %s" value)
+                                         (kill-new value))))))
 (matt-define-key "c w" 'matt-cider-kill-ring-save-qualified-symbol-name)
+
+(defvar matt-cider-eval-as-table-to-comment-max-chars 1024
+  "Maximum number of characters printed by `matt-cider-eval-as-table-to-comment'.")
 
 (defun matt-cider-eval-as-table-to-comment ()
   "Evaluate FORM and insert result as a table in a comment at INSERTION-POINT."
@@ -323,35 +337,40 @@
   (let* ((form (or (matt-get-defun-name-at-point)
                    (cider-last-sexp)))
          (insertion-point (cadr (cider-last-sexp 'bounds)))
-         (marker (md5 (format "%s" (random)))))
+         (marker (md5 (format "%s" (random))))
+         (max-chars (number-to-string matt-cider-eval-as-table-to-comment-max-chars)))
     (cider-interactive-eval (concat "(require 'matt.pp)"
                                     "(let [result " form "]"
                                     "  (println)" ;; ensure marker is alone on a line
                                     "  (println \"" marker "\")"
-                                    "  (matt.pp/print-table result))")
-                            (let ((output ""))
-                              ;; TODO: `nrepl-make-response-handler' is deprecated - use `nrepl-make-eval-handler' or `cider-make-eval-handler'
-                              (nrepl-make-response-handler
-                               (current-buffer)
-                               nil                     ;; value-handler
-                               (lambda (_buffer value) ;; stdout-handler
-                                 ;; ignore everything prior to marker
-                                 (if (equal value (concat marker "\n"))
-                                     (setq output "")
-                                   (setq output (concat output value))))
-                               nil                     ;; stderr-handler
-                               (lambda (buffer)        ;; done-handler
-                                 (with-current-buffer buffer
-                                   (save-excursion
-                                     (goto-char insertion-point)
-                                     ;; edge case: at eob - taken from cider-eval-pprint-with-multiline-comment-handler
-                                     (unless (bolp) (insert "\n"))
-                                     (if (string-empty-p output)
-                                         (message "=> No result")
-                                       (cider-maybe-insert-multiline-comment output
-                                                                             cider-comment-prefix
-                                                                             cider-comment-continued-prefix
-                                                                             "\n"))))))))))
+                                    "  (loop [lines (matt.pp/table-lines result)"
+                                    "         total 0]"
+                                    "    (when-let [line (first lines)]"
+                                    "      (if (>= total " max-chars ")"
+                                    "        (println \"... (output truncated)\")"
+                                    "        (do (println line)"
+                                    "            (recur (rest lines) (+ total (count line) 1)))))))")
+                            (let ((output "")
+                                  (buffer (current-buffer)))
+                              (cider-make-eval-handler
+                               :buffer buffer
+                               :on-stdout (lambda (value)
+                                            ;; ignore everything prior to marker
+                                            (if (equal value (concat marker "\n"))
+                                                (setq output "")
+                                              (setq output (concat output value))))
+                               :on-done (lambda ()
+                                          (with-current-buffer buffer
+                                            (save-excursion
+                                              (goto-char insertion-point)
+                                              ;; edge case: at eob - taken from cider-eval-pprint-with-multiline-comment-handler
+                                              (unless (bolp) (insert "\n"))
+                                              (if (string-empty-p output)
+                                                  (message "=> No result")
+                                                (cider-maybe-insert-multiline-comment (string-trim output) ;; remove trailing newline
+                                                                                      cider-comment-prefix
+                                                                                      cider-comment-continued-prefix
+                                                                                      cider-comment-postfix))))))))))
 (matt-define-key "c t" 'matt-cider-eval-as-table-to-comment)
 
 (defun matt-cider-clean-ns ()
