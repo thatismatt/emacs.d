@@ -133,7 +133,7 @@ Each function is passed the MESSAGE and TIME as arguments."
 
 (defun alarm-time-suggestions ()
   "Return a list of suggested times for an alarm."
-  (list "1 min" "2 mins" "5 mins" "10 mins"
+  (list "30 secs" "1 min" "2 mins" "5 mins" "10 mins"
         (format-time-string "%H:00" (time-add (current-time) (* 60 60)))
         (format-time-string "%H:00" (time-add (current-time) (* 2 60 60)))))
 
@@ -147,7 +147,7 @@ e.g. \"11:30am\", \"5 mins\", \"1h\"."
     ;; TODO: use a more complete invocation of completing-read - in particular for history
     ;;   - (completing-read PROMPT COLLECTION &optional PREDICATE REQUIRE-MATCH INITIAL-INPUT HIST DEF INHERIT-INPUT-METHOD)
     (completing-read "Time: " (alarm-time-suggestions))
-    (completing-read "Message: " '("Meeting" "Coffee"))))
+    (completing-read "Message: " '("Meeting" "Coffee" "Query"))))
   (let* ((time (replace-regexp-in-string "\\([0-9]\\)\\([hms]\\)$"
                                          (lambda (_)
                                            (format "%s %s"
