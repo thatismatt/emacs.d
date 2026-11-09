@@ -260,8 +260,8 @@
 (global-set-key (kbd "M-c")           'capitalize-dwim)
 (matt-define-key "r a"                'align-regexp)
 (matt-define-key "s r"                'replace-string)
-(matt-define-key "s l"                'sort-lines)
-(matt-define-key "w w"                'visual-line-mode)
+(matt-define-key "l s"                'sort-lines)
+(matt-define-key "w w"                'visual-line-mode)                   ;; mnemonic "wrap word"
 (matt-define-key "w v"                'display-fill-column-indicator-mode) ;; mnemonic "wrap view"
 (matt-define-key "w f"                'auto-fill-mode)                     ;; mnemonic "wrap fill"
 (matt-define-key "w c"                'set-fill-column)                    ;; mnemonic "wrap column"
