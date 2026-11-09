@@ -323,7 +323,7 @@
     (cider-interactive-eval (concat "`" s)
                             (cider-make-eval-handler
                              :buffer (current-buffer)
-                             :on-value (lambda (_buffer value)
+                             :on-value (lambda (value)
                                          (message "Saved: %s" value)
                                          (kill-new value))))))
 (matt-define-key "c w" 'matt-cider-kill-ring-save-qualified-symbol-name)
