@@ -283,13 +283,13 @@
 (defun matt-cider-jump-to-capture-dwim ()
   "Jump to the location of the capture."
   (interactive)
-  (when-let ((capture-id (or (matt-keyword-at-point)
-                             (let* ((counts (matt-cider-list-capture-ids))
-                                    (completion-extra-properties
-                                     (list :annotation-function
-                                           (lambda (candidate)
-                                             (format " (%d invocations)" (alist-get (intern candidate) counts))))))
-                               (completing-read "Capture ID: "
+  (when-let* ((capture-id (or (matt-keyword-at-point)
+                              (let* ((counts (matt-cider-list-capture-ids))
+                                     (completion-extra-properties
+                                      (list :annotation-function
+                                            (lambda (candidate)
+                                              (format " (%d invocations)" (alist-get (intern candidate) counts))))))
+                                (completing-read "Capture ID: "
                                                  (mapcar (lambda (pair) (symbol-name (car pair))) counts))))))
     (matt-cider-jump-to-capture capture-id)))
 (matt-define-key "M-." 'matt-cider-jump-to-capture-dwim)
