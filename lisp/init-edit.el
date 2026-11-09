@@ -69,13 +69,14 @@
     (save-restriction
       (narrow-to-region begin end)
       (goto-char (point-min))
-      (while (re-search-forward (if (or (equal major-mode 'clojure-mode)
-                                        (equal major-mode 'clojurescript-mode)
-                                        (equal major-mode 'clojurec-mode))
-                                    ;; for clojure treat leading commas as whitespace - e.g. in maps {:k :v, :l :w}
-                                    (rx (seq (? ",") (+ (or (syntax -) "\n"))))
-                                  (rx (+ (or (syntax -) "\n")))))
-        (replace-match " ")))))
+      (let ((whitespace-regex (if (or (equal major-mode 'clojure-mode)
+                                      (equal major-mode 'clojurescript-mode)
+                                      (equal major-mode 'clojurec-mode))
+                                  ;; for clojure treat leading commas as whitespace - e.g. in maps {:k :v, :l :w}
+                                  (rx (seq (? ",") (+ (or (syntax -) "\n"))))
+                                (rx (+ (or (syntax -) "\n"))))))
+        (while (ignore-errors (re-search-forward whitespace-regex))
+          (replace-match " "))))))
 
 (defun matt-dwim-spacing ()
   "If the region (between BEGIN and END) is active behave as `matt-collapse-whitespace' otherwise do `cycle-spacing'."
