@@ -360,13 +360,13 @@
                                                 (setq output "")
                                               (setq output (concat output value))))
                                :on-done (lambda ()
-                                          (with-current-buffer buffer
-                                            (save-excursion
-                                              (goto-char insertion-point)
-                                              ;; edge case: at eob - taken from cider-eval-pprint-with-multiline-comment-handler
-                                              (unless (bolp) (insert "\n"))
-                                              (if (string-empty-p output)
-                                                  (message "=> No result")
+                                          (if (string-empty-p output)
+                                              (message "=> No result")
+                                            (with-current-buffer buffer
+                                              (save-excursion
+                                                (goto-char insertion-point)
+                                                ;; edge case: at eob - taken from cider-eval-pprint-with-multiline-comment-handler
+                                                (unless (bolp) (insert "\n"))
                                                 (cider-maybe-insert-multiline-comment (string-trim output) ;; remove trailing newline
                                                                                       cider-comment-prefix
                                                                                       cider-comment-continued-prefix
