@@ -232,12 +232,21 @@
 (defun matt-adjust-at-point ()
   "Start interactive adjustment of the thing at point."
   (interactive)
-  (let ((map (make-sparse-keymap)))
-    (define-key map "-" 'matt-decrement-at-point)
-    (define-key map "+" 'matt-increment-at-point)
-    (define-key map "_" 'matt-decrement-at-point)
-    (define-key map "=" 'matt-increment-at-point)
-    (set-transient-map map t nil "Adjust at point %k")))
+  (set-transient-map
+   (define-keymap
+     "-" #'matt-decrement-at-point
+     "+" #'matt-increment-at-point
+     "_" #'matt-decrement-at-point
+     "=" #'matt-increment-at-point)
+   (lambda () (memq this-command '(matt-increment-at-point
+                                   matt-decrement-at-point
+                                   ;; don't exit on movement
+                                   previous-line next-line
+                                   left-char right-char
+                                   forward-char backward-char
+                                   forward-word backward-word
+                                   right-word left-word)))
+   nil "Adjust at point %k"))
 (matt-define-key "p p" 'matt-adjust-at-point)
 
 (global-set-key (kbd "C-d")           'backward-delete-char)
