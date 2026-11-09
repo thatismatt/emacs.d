@@ -21,7 +21,7 @@
 (setq-default display-fill-column-indicator-character ?┆)
 (global-auto-revert-mode t)
 (setq use-short-answers t)
-(delete-selection-mode t) ;; delete the selection with a keypress
+(delete-selection-mode t) ;; typing overwrites the active region
 (save-place-mode 1)
 (savehist-mode) ;; save minibuffer history
 ;; (repeat-mode -1) ;; see (describe-repeat-maps)
