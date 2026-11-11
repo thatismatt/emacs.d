@@ -9,3 +9,10 @@
 /eshell/history
 /eshell/lastdir
 /tree-sitter/
+/.sql-history
+/agent/history
+/history
+/projects
+/places
+/tramp
+/transient/history.el
