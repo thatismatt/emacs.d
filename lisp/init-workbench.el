@@ -355,11 +355,11 @@ New window's buffer is selected according to `matt-mru-buffer'."
   (interactive (list (register-read-with-preview "Clear register: ")))
   (set-register r nil))
 
-(defun matt-open-init ()
-  "Open my Emacs init file."
+(defun matt-search-emacs-d ()
+  "Run `consult-ripgrep' in my Emacs config directory."
   (interactive)
-  (find-file (expand-file-name "init.el" user-emacs-directory)))
-(matt-define-key "o i" 'matt-open-init)
+  (consult-ripgrep user-emacs-directory))
+(matt-define-key "o i" 'matt-search-emacs-d)
 
 (defun matt-open-theme ()
   "Open my Emacs theme file."
