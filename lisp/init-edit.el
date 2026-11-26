@@ -144,10 +144,9 @@
   :ensure t
   :bind (("C-." . embark-act)
          ;; "M-." . embark-dwim
-         ("C-h B" . embark-bindings)
-         )
+         ("C-h B" . embark-bindings))
   :init
-  (setq prefix-help-command #'embark-prefix-help-command))
+  (setq prefix-help-command #'embark-prefix-help-command)) ;; C-h binding
 
 (use-package embark-consult
   :ensure t)
