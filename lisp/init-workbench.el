@@ -36,7 +36,17 @@
   (buffer-naming-set-fn 'project-el-buffer-naming-fn))
 
 (use-package ffap
-  :bind ("C-x C-f" . find-file-at-point))
+  :preface
+  (defun matt-ffap-line ()
+    "`find-file-at-point', then jump to :LINE if present."
+    (interactive)
+    (let ((s (thing-at-point 'filename t)))
+      (call-interactively #'find-file-at-point)
+      (when (and s (string-match "\\`\\(.+?\\):\\([0-9]+\\)" s)
+                 (equal (file-name-nondirectory (match-string 1 s))
+                        (file-name-nondirectory (or buffer-file-name ""))))
+        (forward-line (- (string-to-number (match-string 2 s)) (line-number-at-pos))))))
+  :bind ("C-x C-f" . matt-ffap-line))
 
 (defvar matt-scratch-file-locations
   (list "dev/scratch*" "dev/*/scratch*" "dev/*/*/scratch*"
