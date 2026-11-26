@@ -18,6 +18,7 @@
   (show-smartparens-global-mode 1)
   ;; (add-to-list 'sp-ignore-modes-list 'org-mode)
   :config
+  (show-paren-mode -1) ;; turn off builtin paren highlighting
   (require 'smartparens-config) ;; fixes various issues, including single quote issue in lisps
   (sp-use-smartparens-bindings)
   (setq sp-highlight-pair-overlay nil))
