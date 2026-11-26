@@ -317,8 +317,13 @@
 (use-package agent-shell
   :ensure t
   :bind (:map agent-shell-mode-map
+              ;; Unbind things that interfere with `delete-selection-mode'
               ("n" . nil)
-              ("p" . nil)))
+              ("p" . nil)
+              ("r" . nil)
+              ("+" . nil)
+              ("-" . nil)
+              ("0" . nil)))
 
 (use-package alarm
   :config
