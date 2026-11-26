@@ -355,20 +355,6 @@ New window's buffer is selected according to `matt-mru-buffer'."
   (interactive (list (register-read-with-preview "Clear register: ")))
   (set-register r nil))
 
-(defun matt-register-store-or-jump (register)
-  "Jump to REGISTER or with prefix ARG store point to REGISTER."
-  (lambda (arg)
-    (interactive "P")
-    (if arg
-        (point-to-register register)
-      ;; TODO: somehow incorporate (window-configuration-to-register register)
-      (jump-to-register register))))
-
-(matt-define-key "M-a" (matt-register-store-or-jump ?a))
-(matt-define-key "M-s" (matt-register-store-or-jump ?s))
-(matt-define-key "M-d" (matt-register-store-or-jump ?d))
-(matt-define-key "M-f" (matt-register-store-or-jump ?f))
-
 (defun matt-open-init ()
   "Open my Emacs init file."
   (interactive)
