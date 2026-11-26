@@ -3,6 +3,7 @@
   '(
     ("cb" "(comment ;;\n()\n\n\n\n)" nil :count 0)
     ("td" ";; TODO:" nil :count 0)
+    ("ssf" "{:select [:*] :from []}" nil :count 0)
    ))
 
 (define-abbrev-table 'emacs-lisp-mode-abbrev-table
