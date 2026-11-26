@@ -208,6 +208,12 @@
                ("M-c M-o" . matt-cider-repl-clear-buffer)
                ("M-c M-z" . matt-cider-repl-display-buffer))))
 
+(use-package cyser
+  :load-path "~/code/cyser"
+  :after cider
+  :bind (:map matt-keymap
+              ("s" . cyser-menu)))
+
 (defun matt-remove-text-properties (s)
   "Remove all text properties from S."
   (set-text-properties 0 (length s) nil s)
