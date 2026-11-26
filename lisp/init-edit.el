@@ -17,7 +17,7 @@
 (setq require-final-newline nil)
 (setq-default indent-tabs-mode nil)
 (setq-default tab-width 2)
-(setq-default fill-column 115)
+(setq-default fill-column 100)
 (setq-default display-fill-column-indicator-character ?┆)
 (global-auto-revert-mode t)
 (setq use-short-answers t)
