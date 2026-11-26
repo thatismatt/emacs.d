@@ -335,19 +335,27 @@
                                          (kill-new value))))))
 (matt-define-key "c w" 'matt-cider-kill-ring-save-qualified-symbol-name)
 
-(defvar matt-cider-eval-as-table-to-comment-max-chars 1024
+(defvar matt-cider-eval-as-table-to-comment-max-chars 4096
   "Maximum number of characters printed by `matt-cider-eval-as-table-to-comment'.")
 
-(defun matt-cider-eval-as-table-to-comment ()
-  "Evaluate FORM and insert result as a table in a comment at INSERTION-POINT."
-  (interactive)
+(defun matt-cider-eval-as-table-to-comment (&optional max-chars)
+  "Evaluate FORM and insert result as a table in a comment at INSERTION-POINT.
+With a prefix arg, prompt for MAX-CHARS instead of using `matt-cider-eval-as-table-to-comment-max-chars'."
+  (interactive
+   (when current-prefix-arg
+     (list (string-to-number
+            (completing-read "Max chars: "
+                             (mapcar (lambda (power) (number-to-string (expt 2 power))) (number-sequence 10 20))
+                             nil nil nil nil
+                             (number-to-string matt-cider-eval-as-table-to-comment-max-chars))))))
   (let* ((form (or (matt-get-defun-name-at-point)
                    (cider-last-sexp)))
          (insertion-point (cadr (cider-last-sexp 'bounds)))
          (marker (md5 (format "%s" (random))))
-         (max-chars (number-to-string matt-cider-eval-as-table-to-comment-max-chars)))
-    (cider-interactive-eval (concat "(require 'matt.pp)"
-                                    "(let [result " form "]"
+         (max-chars (number-to-string (or max-chars matt-cider-eval-as-table-to-comment-max-chars))))
+    (cider-interactive-eval (concat "(require 'matt.utils 'matt.pp)"
+                                    "(let [raw " form
+                                    "      result (if (matt.utils/ideref? raw) (deref raw 1000 :timeout) raw)]"
                                     "  (println)" ;; ensure marker is alone on a line
                                     "  (println \"" marker "\")"
                                     "  (loop [lines (matt.pp/table-lines result)"
