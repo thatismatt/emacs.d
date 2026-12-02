@@ -157,6 +157,7 @@
 (use-package cider
   :ensure t
   :defer t
+  :commands matt-cider-jack-in-babashka
   :config
   (setq nrepl-hide-special-buffers t)
   (setq cider-repl-display-help-banner nil)

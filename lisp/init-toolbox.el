@@ -128,8 +128,7 @@
 
 (use-package tramp
   :defer t
-  :init
-  (autoload 'matt-file-reopen-as-root "tramp" nil t)
+  :commands matt-file-reopen-as-root
   :config
   ;; open as root - from emacs prelude
   (defun matt-file-owner-uid (filename)
@@ -154,6 +153,7 @@
 
 (use-package consult
   :ensure t
+  :commands matt-consult-ripgrep-work
   :config
   (defun matt-consult-ripgrep-work ()
     (interactive)
